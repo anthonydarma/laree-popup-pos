@@ -3,1319 +3,460 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Laréé Brew and Bites — Pop-Up Booth POS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            laree: {
-              cream: '#FAF3E8',
-              creamDark: '#F0E5D3',
-              red: '#B31B24',
-              redDark: '#6E1016',
-              maroon: '#4E0C10',
-              soft: '#FDECEE'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['Fredoka', 'Inter', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
+  <title>Laréé Pop-Up POS</title>
   <style>
-    body {
-      background-color: #FAF3E8;
-      color: #3D1A1C;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #FAF3E8;
+      --card: #FFFFFF;
+      --primary: #B31B24;
+      --dark: #6E1016;
+      --text: #2C1A1B;
+      --muted: #6E5859;
+      --border: #E8D7C5;
     }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header {
+      background: var(--card); border-bottom: 2px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+    }
+    header img { height: 34px; object-fit: contain; }
+    header .brand-fallback { font-weight: 800; color: var(--primary); font-size: 18px; }
+    .container { padding: 12px; max-width: 600px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 14px; background: #FFFDF9;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--primary);
+      background: transparent; color: var(--primary); font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .menu-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.08s;
+    }
+    .menu-item:active { transform: scale(0.97); }
+    .menu-name { font-weight: 700; font-size: 15px; color: var(--dark); }
+    .menu-desc { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+    .menu-price { font-weight: 800; color: var(--primary); font-size: 14px; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px dashed var(--border); padding: 8px 0;
+    }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--primary);
+      background: #fff; color: var(--primary); font-weight: 800; cursor: pointer;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-wa { background: #1B873F; color: #fff; }
+    .photo-box {
+      border: 2px dashed var(--primary); border-radius: 10px; padding: 12px;
+      text-align: center; background: #FFF7F5; cursor: pointer;
+    }
+    #previewEdc { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; display: none; }
+    .hidden { display: none !important; }
+    .status-msg { font-size: 13px; margin-top: 8px; font-weight: 600; text-align: center; }
 
-    /* Hide scrollbars nicely for horizontal pills */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Thermal 58mm Receipt Styling (Screen Preview + Print) */
-    .receipt-58 {
-      width: 48mm;
-      max-width: 100%;
-      margin: 0 auto;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
-      line-height: 1.35;
-      color: #000000;
-      background: #ffffff;
-    }
-
-    .receipt-58 .dashed {
-      border-top: 1px dashed #000000;
-      margin: 6px 0;
-    }
-
+    /* Area cetak struk thermal 58mm */
+    #printArea { display: none; }
     @media print {
-      @page {
-        size: 58mm auto;
-        margin: 0;
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important; position: absolute; left: 0; top: 0;
+        width: 58mm; padding: 2mm; font-family: monospace; font-size: 11px; color: #000;
       }
-
-      html, body {
-        width: 58mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-
-      /* Hide everything except the print area */
-      body > *:not(#print-area) {
-        display: none !important;
-      }
-
-      #print-area {
-        display: block !important;
-        width: 58mm !important;
-        padding: 2mm 3mm 6mm 3mm !important;
-        margin: 0 !important;
-        background: #ffffff !important;
-      }
-
-      #print-area .receipt-58 {
-        width: 48mm !important;
-        margin: 0 auto !important;
-        font-size: 10.5px !important;
-        line-height: 1.3 !important;
-        color: #000000 !important;
-      }
+      @page { size: 58mm auto; margin: 0; }
     }
   </style>
 </head>
-<body class="font-sans antialiased min-h-screen flex flex-col">
-
-  <!-- Hidden Print-Only Area for 58mm Thermal Printer -->
-  <div id="print-area" class="hidden"></div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
-    <div id="toast-inner" class="bg-laree-maroon text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
-      <span id="toast-msg">Tersimpan</span>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <img src="logo-laree.png" alt="Laréé" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+      <span class="brand-fallback" style="display:none;">Laréé</span>
     </div>
-  </div>
-
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-laree-cream/95 backdrop-blur-md border-b border-laree-creamDark px-4 py-3">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-laree-red text-white flex items-center justify-center font-display font-bold text-xl shadow-sm select-none">
-          R
-        </div>
-        <div>
-          <h1 class="font-display font-bold text-lg leading-tight text-laree-redDark tracking-tight">
-            Laréé Brew and Bites
-          </h1>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-laree-red/80">
-            Pop-Up Booth POS
-          </p>
-        </div>
-      </div>
-
-      <!-- Quick Action: Rekap & Email -->
-      <button
-        type="button"
-        onclick="openTab('rekap')"
-        class="relative bg-white border border-laree-creamDark hover:border-laree-red/40 active:scale-95 transition text-laree-redDark font-semibold text-xs px-3 py-2 rounded-xl shadow-sm flex items-center gap-1.5"
-      >
-        <svg class="w-4 h-4 text-laree-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        <span>Rekap</span>
-        <span id="badge-tx-count" class="hidden bg-laree-red text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
-      </button>
-    </div>
-
-    <!-- Navigation Tabs -->
-    <div class="max-w-2xl mx-auto mt-3 grid grid-cols-2 gap-1.5 bg-laree-creamDark/70 p-1 rounded-xl">
-      <button
-        id="tab-btn-kasir"
-        type="button"
-        onclick="openTab('kasir')"
-        class="py-2 rounded-lg text-sm font-bold transition bg-white text-laree-redDark shadow-sm"
-      >
-        Kasir &amp; Menu
-      </button>
-      <button
-        id="tab-btn-rekap"
-        type="button"
-        onclick="openTab('rekap')"
-        class="py-2 rounded-lg text-sm font-semibold transition text-laree-redDark/70 hover:text-laree-redDark"
-      >
-        Rekap &amp; Email
-      </button>
-    </div>
+    <span style="font-size:12px; color:var(--muted); font-weight:600;">Pop-Up POS</span>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-4 pb-32">
-
-    <!-- ==================== TAB 1: KASIR & MENU ==================== -->
-    <section id="tab-kasir" class="space-y-4">
-      <!-- Info Banner -->
-      <div class="bg-white border border-laree-creamDark rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
-        <div class="flex items-center gap-2 text-xs text-laree-redDark/80">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-laree-soft text-laree-red font-bold text-xs">✓</span>
-          <span>Pembayaran: <strong class="text-laree-redDark">QRIS Dynamic (EDC)</strong></span>
+  <div class="container">
+    <!-- Identitas Shift (tanpa localStorage) -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Nama Kasir</label>
+          <input type="text" id="kasirName" placeholder="Misal: Rina" />
         </div>
-        <span id="today-date-label" class="text-[11px] font-semibold text-laree-red/80 bg-laree-soft px-2.5 py-1 rounded-full"></span>
-      </div>
-
-      <!-- Menu Grid -->
-      <div>
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-sm font-bold text-laree-redDark uppercase tracking-wide">Pilih Menu</h2>
-          <span class="text-[11px] text-laree-redDark/60 font-medium">Tap kartu untuk tambah</span>
-        </div>
-        <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <!-- Menu cards rendered by JS -->
+        <div>
+          <label>Shift</label>
+          <select id="shiftSelect">
+            <option value="Shift 1">Shift 1</option>
+            <option value="Shift 2">Shift 2</option>
+            <option value="Shift 3">Shift 3</option>
+          </select>
         </div>
       </div>
+    </div>
 
-      <!-- Cart Section (Inline below menu for easy viewing on mobile) -->
-      <div id="cart-section" class="bg-white border border-laree-creamDark rounded-2xl shadow-sm overflow-hidden">
-        <div class="px-4 py-3 border-b border-laree-creamDark flex items-center justify-between bg-laree-cream/40">
-          <h2 class="font-bold text-sm text-laree-redDark flex items-center gap-2">
-            <span>Keranjang Pesanan</span>
-            <span id="cart-count-pill" class="bg-laree-red text-white text-xs font-bold px-2 py-0.5 rounded-full">0</span>
-          </h2>
-          <button
-            type="button"
-            onclick="clearCart()"
-            id="btn-clear-cart"
-            class="hidden text-xs font-semibold text-laree-red hover:underline"
-          >
-            Kosongkan
-          </button>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('pos')">Kasir</button>
+      <button class="tab-btn" onclick="switchTab('rekap')">Laporan Shift</button>
+    </div>
+
+    <!-- TAB KASIR -->
+    <div id="tabPos">
+      <div class="menu-grid" id="menuGrid"></div>
+
+      <div class="card" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>Keranjang</strong>
+          <span id="cartTotal" style="font-weight:800; color:var(--primary);">Rp0</span>
+        </div>
+        <div id="cartList"><div style="font-size:13px; color:var(--muted);">Belum ada pesanan.</div></div>
+
+        <div style="margin-top:10px;">
+          <label>Catatan (opsional, misal: less ice / less sweet)</label>
+          <input type="text" id="orderNote" placeholder="Less ice, normal sugar" />
         </div>
 
-        <!-- Cart Items -->
-        <div id="cart-items-container" class="p-4">
-          <div class="text-center py-6 text-laree-redDark/50 text-sm">
-            Belum ada pesanan. Tap kartu menu di atas untuk menambahkan.
-          </div>
-        </div>
-
-        <!-- Checkout Fields (visible when cart has items) -->
-        <div id="checkout-area" class="hidden border-t border-laree-creamDark p-4 space-y-3 bg-laree-cream/25">
-          <!-- Customer Name / Queue -->
-          <div>
-            <label for="customer-name" class="block text-xs font-bold text-laree-redDark mb-1">
-              Nama Pelanggan / No. Antrian <span class="font-normal text-laree-redDark/50">(opsional)</span>
-            </label>
-            <input
-              id="customer-name"
-              type="text"
-              placeholder="Contoh: Budi / A-05"
-              class="w-full px-3 py-2.5 text-sm bg-white border border-laree-creamDark rounded-xl focus:outline-none focus:ring-2 focus:ring-laree-red/30 focus:border-laree-red"
-            />
-          </div>
-
-          <!-- Payment Method & EDC Reference -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-laree-redDark mb-1">
-                Metode Pembayaran
-              </label>
-              <div class="w-full px-3 py-2.5 text-sm bg-laree-soft border border-laree-red/20 rounded-xl text-laree-redDark font-semibold flex items-center justify-between">
-                <span>QRIS Dynamic (EDC)</span>
-                <svg class="w-4 h-4 text-laree-red" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-            </div>
-
-            <div>
-              <label for="edc-ref" class="block text-xs font-bold text-laree-redDark mb-1">
-                No. Ref / Approval EDC <span class="font-normal text-laree-redDark/50">(opsional)</span>
-              </label>
-              <input
-                id="edc-ref"
-                type="text"
-                placeholder="Contoh: 004129 / 123456"
-                class="w-full px-3 py-2.5 text-sm bg-white border border-laree-creamDark rounded-xl focus:outline-none focus:ring-2 focus:ring-laree-red/30 focus:border-laree-red"
-              />
-            </div>
-          </div>
-
-          <!-- Total Summary -->
-          <div class="bg-white border border-laree-creamDark rounded-xl p-3 flex items-center justify-between">
-            <div>
-              <p class="text-xs text-laree-redDark/60 font-medium">Total Pembayaran</p>
-              <p class="text-[11px] text-laree-redDark/50">*Sudah termasuk pajak</p>
-            </div>
-            <p id="cart-total-display" class="text-xl font-extrabold text-laree-redDark">Rp 0</p>
-          </div>
-
-          <!-- Confirmation Checkbox -->
-          <label class="flex items-start gap-2.5 bg-white border border-laree-red/25 rounded-xl p-3 cursor-pointer active:bg-laree-soft/40 transition">
-            <input
-              id="confirm-paid"
-              type="checkbox"
-              onchange="updateSubmitButton()"
-              class="mt-0.5 w-5 h-5 accent-laree-red rounded cursor-pointer"
-            />
-            <span class="text-xs font-semibold text-laree-redDark leading-snug">
-              Sudah dibayar di mesin EDC (QRIS Dynamic berhasil).
-              <span class="block font-normal text-laree-redDark/60 mt-0.5">Centang sebelum menyelesaikan &amp; mencetak struk.</span>
-            </span>
+        <div style="margin-top:12px;">
+          <label>Foto Struk EDC QRIS (Wajib untuk mempercepat & bukti sah)</label>
+          <label class="photo-box" for="edcPhotoInput">
+            📷 Ketuk untuk Foto / Scan Struk EDC
+            <input type="file" id="edcPhotoInput" accept="image/*" capture="environment" class="hidden" />
+            <img id="previewEdc" alt="Preview Struk EDC" />
           </label>
-
-          <!-- Submit Button -->
-          <button
-            id="btn-complete-order"
-            type="button"
-            disabled
-            onclick="completeOrder()"
-            class="w-full py-3.5 rounded-xl font-bold text-sm text-white bg-laree-red hover:bg-laree-redDark active:scale-[0.99] transition shadow-md disabled:bg-stone-300 disabled:text-stone-500 disabled:shadow-none disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            <span>Selesaikan &amp; Cetak Struk</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: REKAP & EMAIL ==================== -->
-    <section id="tab-rekap" class="hidden space-y-4">
-      <!-- Summary KPIs -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white border border-laree-creamDark rounded-2xl p-3 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-laree-redDark/60">Transaksi</p>
-          <p id="rekap-total-tx" class="text-xl font-extrabold text-laree-redDark mt-0.5">0</p>
-        </div>
-        <div class="bg-white border border-laree-creamDark rounded-2xl p-3 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-laree-redDark/60">Cup Terjual</p>
-          <p id="rekap-total-cups" class="text-xl font-extrabold text-laree-redDark mt-0.5">0</p>
-        </div>
-        <div class="bg-white border border-laree-creamDark rounded-2xl p-3 text-center shadow-sm">
-          <p class="text-[11px] font-semibold text-laree-redDark/60">Total Omzet</p>
-          <p id="rekap-total-revenue" class="text-base sm:text-lg font-extrabold text-laree-red mt-1">Rp 0</p>
-        </div>
-      </div>
-
-      <!-- Email Actions Card -->
-      <div class="bg-white border border-laree-creamDark rounded-2xl p-4 shadow-sm space-y-3">
-        <div>
-          <h2 class="text-sm font-bold text-laree-redDark">Kirim Laporan ke Email</h2>
-          <p class="text-xs text-laree-redDark/60 mt-0.5">
-            Tujuan: <strong class="text-laree-red">lareebrewandbites@gmail.com</strong>
-          </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onclick="sendRecapEmail()"
-            class="w-full py-3 px-4 rounded-xl bg-laree-red hover:bg-laree-redDark text-white font-bold text-sm transition active:scale-[0.98] shadow-sm flex items-center justify-center gap-2"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            <span>Kirim Rekap ke Email</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="copyRecapText()"
-            class="w-full py-3 px-4 rounded-xl bg-laree-cream hover:bg-laree-creamDark text-laree-redDark font-bold text-sm transition active:scale-[0.98] border border-laree-creamDark flex items-center justify-center gap-2"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span>Salin Rekap</span>
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onclick="sendLastTxEmail()"
-          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-laree-soft text-laree-red font-semibold text-xs transition border border-laree-red/30 flex items-center justify-center gap-2"
-        >
-          <span>Kirim Transaksi Terakhir via Email</span>
+        <button class="btn" id="btnSubmit" style="margin-top:12px;" onclick="submitOrder()">
+          Simpan ke Google Sheet &amp; Cetak Struk
         </button>
+        <div id="submitStatus" class="status-msg"></div>
+      </div>
+    </div>
 
-        <p class="text-[11px] text-laree-redDark/60 bg-laree-cream/60 rounded-xl p-2.5 leading-relaxed">
-          <strong>Catatan:</strong> Tombol kirim email akan membuka aplikasi email di HP (<code class="font-mono">mailto:</code>). Jika ingin dikirim lewat WhatsApp atau ditempel manual di Gmail, gunakan tombol <strong>Salin Rekap</strong>.
-        </p>
+    <!-- TAB LAPORAN SHIFT -->
+    <div id="tabRekap" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div>
+            <label>Filter Tanggal</label>
+            <input type="date" id="rekapDate" />
+          </div>
+          <div>
+            <label>Filter Shift</label>
+            <select id="rekapShift">
+              <option value="Semua">Semua Shift</option>
+              <option value="Shift 1">Shift 1</option>
+              <option value="Shift 2">Shift 2</option>
+              <option value="Shift 3">Shift 3</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" style="margin-top:10px;" onclick="loadRekap()">Tarik Data dari Google Sheet</button>
       </div>
 
-      <!-- Menu Breakdown -->
-      <div class="bg-white border border-laree-creamDark rounded-2xl overflow-hidden shadow-sm">
-        <div class="px-4 py-3 border-b border-laree-creamDark bg-laree-cream/40">
-          <h2 class="text-sm font-bold text-laree-redDark">Rekap Cup Terjual per Menu</h2>
-        </div>
-        <div id="rekap-menu-breakdown" class="divide-y divide-laree-creamDark/60">
-          <!-- Rendered by JS -->
-        </div>
+      <div class="card" id="rekapSummary">
+        <div style="font-size:13px; color:var(--muted);">Tekan tombol di atas untuk memuat laporan real-time dari Google Sheet.</div>
       </div>
 
-      <!-- Transaction History List -->
-      <div class="bg-white border border-laree-creamDark rounded-2xl overflow-hidden shadow-sm">
-        <div class="px-4 py-3 border-b border-laree-creamDark bg-laree-cream/40 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-laree-redDark">Riwayat Transaksi Hari Ini</h2>
-          <span class="text-[11px] font-medium text-laree-redDark/60">Tersimpan otomatis di HP</span>
-        </div>
-        <div id="rekap-tx-list" class="divide-y divide-laree-creamDark/60">
-          <!-- Rendered by JS -->
-        </div>
-      </div>
-
-      <!-- Reset Button -->
-      <div class="pt-2">
-        <button
-          type="button"
-          onclick="openResetModal()"
-          class="w-full py-3 rounded-xl border border-red-300 bg-white hover:bg-red-50 text-red-700 font-semibold text-xs transition"
-        >
-          Reset Data Hari Ini (Mulai Shift Baru)
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <!-- Sticky Bottom Cart Bar (Mobile-first quick jump) -->
-  <div id="sticky-cart-bar" class="hidden fixed bottom-0 left-0 right-0 z-20 p-3 bg-gradient-to-t from-laree-cream via-laree-cream/95 to-transparent pointer-events-none">
-    <div class="max-w-2xl mx-auto pointer-events-auto">
-      <button
-        type="button"
-        onclick="scrollToCart()"
-        class="w-full bg-laree-redDark hover:bg-laree-maroon text-white rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between active:scale-[0.99] transition"
-      >
-        <div class="flex items-center gap-2.5">
-          <span id="sticky-cart-qty" class="bg-white text-laree-redDark text-xs font-extrabold px-2.5 py-1 rounded-full">0</span>
-          <span class="text-sm font-semibold">Lihat Keranjang &amp; Bayar</span>
-        </div>
-        <span id="sticky-cart-total" class="font-extrabold text-sm">Rp 0</span>
+      <button class="btn btn-wa" id="btnCopyWA" style="margin-bottom:8px;" onclick="copyRekapWA()">
+        📋 Salin Laporan untuk Grup WhatsApp
       </button>
     </div>
   </div>
 
-  <!-- ==================== MODAL: ITEM NOTE & ADD ==================== -->
-  <div id="modal-item" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 id="modal-item-name" class="font-display font-bold text-xl text-laree-redDark">Nama Menu</h3>
-          <p id="modal-item-desc" class="text-xs text-laree-redDark/70 mt-0.5"></p>
-          <p id="modal-item-price" class="text-sm font-extrabold text-laree-red mt-1">Rp 0</p>
-        </div>
-        <button
-          type="button"
-          onclick="closeItemModal()"
-          class="w-8 h-8 rounded-full bg-laree-cream text-laree-redDark flex items-center justify-center font-bold hover:bg-laree-creamDark"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- Quick Notes -->
-      <div class="space-y-2.5">
-        <div>
-          <p class="text-xs font-bold text-laree-redDark mb-1.5">Pilihan Es</p>
-          <div class="flex flex-wrap gap-2" id="quick-ice-group">
-            <button type="button" data-group="ice" data-val="Normal Ice" onclick="toggleQuickOption(this)" class="quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark">Normal Ice</button>
-            <button type="button" data-group="ice" data-val="Less Ice" onclick="toggleQuickOption(this)" class="quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark">Less Ice</button>
-            <button type="button" data-group="ice" data-val="No Ice" onclick="toggleQuickOption(this)" class="quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark">No Ice</button>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-xs font-bold text-laree-redDark mb-1.5">Tingkat Manis</p>
-          <div class="flex flex-wrap gap-2" id="quick-sweet-group">
-            <button type="button" data-group="sweet" data-val="Normal Sweet" onclick="toggleQuickOption(this)" class="quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark">Normal Sweet</button>
-            <button type="button" data-group="sweet" data-val="Less Sweet" onclick="toggleQuickOption(this)" class="quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark">Less Sweet</button>
-          </div>
-        </div>
-
-        <div>
-          <label for="modal-item-note" class="block text-xs font-bold text-laree-redDark mb-1">Catatan Tambahan <span class="font-normal text-laree-redDark/50">(opsional)</span></label>
-          <input
-            id="modal-item-note"
-            type="text"
-            placeholder="Misal: extra shot, pisah es..."
-            class="w-full px-3 py-2.5 text-sm border border-laree-creamDark rounded-xl focus:outline-none focus:ring-2 focus:ring-laree-red/30 focus:border-laree-red"
-          />
-        </div>
-      </div>
-
-      <!-- Quantity -->
-      <div class="flex items-center justify-between pt-1">
-        <span class="text-sm font-bold text-laree-redDark">Jumlah</span>
-        <div class="flex items-center gap-3 bg-laree-cream rounded-xl p-1">
-          <button type="button" onclick="adjustModalQty(-1)" class="w-9 h-9 rounded-lg bg-white text-laree-redDark font-bold text-lg shadow-sm active:scale-95">−</button>
-          <span id="modal-item-qty" class="w-6 text-center font-extrabold text-laree-redDark">1</span>
-          <button type="button" onclick="adjustModalQty(1)" class="w-9 h-9 rounded-lg bg-laree-red text-white font-bold text-lg shadow-sm active:scale-95">+</button>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onclick="confirmAddItem()"
-        class="w-full py-3.5 rounded-xl bg-laree-red hover:bg-laree-redDark text-white font-bold text-sm shadow-md active:scale-[0.99] transition"
-      >
-        Tambahkan ke Keranjang — <span id="modal-btn-subtotal">Rp 0</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: RECEIPT 58MM PREVIEW ==================== -->
-  <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-laree-cream w-full max-w-sm rounded-3xl p-4 shadow-2xl flex flex-col max-h-[92vh]">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="font-bold text-base text-laree-redDark">Preview Struk 58mm</h3>
-          <p class="text-[11px] text-laree-redDark/60">Siap cetak ke printer thermal Bluetooth / USB</p>
-        </div>
-        <button
-          type="button"
-          onclick="closeReceiptModal()"
-          class="w-8 h-8 rounded-full bg-white text-laree-redDark flex items-center justify-center font-bold shadow-sm"
-        >
-          ✕
-        </button>
-      </div>
-
-      <!-- Scrollable Paper Preview -->
-      <div class="overflow-y-auto bg-stone-200/80 rounded-2xl p-4 flex justify-center border border-stone-300/60">
-        <div class="bg-white shadow-md px-3 py-4 rounded-sm">
-          <div id="receipt-preview-content" class="receipt-58"></div>
-        </div>
-      </div>
-
-      <!-- Receipt Action Buttons -->
-      <div class="mt-3 space-y-2">
-        <button
-          type="button"
-          onclick="printReceipt()"
-          class="w-full py-3 rounded-xl bg-laree-red hover:bg-laree-redDark text-white font-bold text-sm shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>Print Struk 58mm</span>
-        </button>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onclick="copyReceiptText()"
-            class="py-2.5 px-3 rounded-xl bg-white border border-laree-creamDark text-laree-redDark font-bold text-xs hover:bg-laree-cream transition"
-          >
-            Salin Teks Struk
-          </button>
-          <button
-            type="button"
-            onclick="emailCurrentReceipt()"
-            class="py-2.5 px-3 rounded-xl bg-white border border-laree-red/30 text-laree-red font-bold text-xs hover:bg-laree-soft transition"
-          >
-            Kirim ke Email
-          </button>
-        </div>
-        <p class="text-[10px] text-center text-laree-redDark/60">
-          Gunakan "Salin Teks Struk" jika mencetak lewat aplikasi seperti RawBT.
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: RESET CONFIRMATION ==================== -->
-  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-3">
-      <div class="w-12 h-12 rounded-full bg-red-100 text-red-700 mx-auto flex items-center justify-center font-bold text-xl">
-        !
-      </div>
-      <h3 class="font-bold text-base text-laree-redDark">Reset Data Hari Ini?</h3>
-      <p class="text-xs text-laree-redDark/70 leading-relaxed">
-        Semua riwayat transaksi yang tersimpan di HP ini akan dihapus. Pastikan kamu sudah mengirim rekap ke <strong>lareebrewandbites@gmail.com</strong> terlebih dahulu.
-      </p>
-      <div class="grid grid-cols-2 gap-2 pt-2">
-        <button
-          type="button"
-          onclick="closeResetModal()"
-          class="py-2.5 rounded-xl bg-laree-cream text-laree-redDark font-bold text-xs"
-        >
-          Batal
-        </button>
-        <button
-          type="button"
-          onclick="confirmResetData()"
-          class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs"
-        >
-          Ya, Reset
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- TEMPLATE STRUK THERMAL 58MM -->
+  <div id="printArea"></div>
 
   <script>
-    // =========================================================
-    // 1. DATA & KONFIGURASI MENU LARÉÉ BREW AND BITES
-    // =========================================================
-    const EMAIL_TO = 'lareebrewandbites@gmail.com';
-    const STORAGE_KEY_TX = 'laree_pos_transactions_v1';
+    // WAJIB GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/GANTI_URL_ANDA/exec';
 
-    const MENU_ITEMS = [
-      {
-        id: 'americano',
-        name: 'Americano',
-        price: 22000,
-        desc: 'Espresso klasik dengan air dingin segar',
-        color: '#3E2723',
-        badge: 'Coffee'
-      },
-      {
-        id: 'on-call',
-        name: 'On Call',
-        price: 27000,
-        desc: 'Kopi susu klasik dengan manis gula aren',
-        color: '#7B4B2A',
-        badge: 'Best Seller'
-      },
-      {
-        id: 'daily-latte',
-        name: 'Daily Latte',
-        price: 27000,
-        desc: 'Kopi susu klasik dengan manis susu kental manis',
-        color: '#A1683E',
-        badge: 'Coffee'
-      },
-      {
-        id: 'matcha-latte',
-        name: 'Matcha Latte',
-        price: 31000,
-        desc: 'Matcha latte dengan rasa otentik',
-        color: '#4F772D',
-        badge: 'Non-Coffee'
-      },
-      {
-        id: 'pink-blush',
-        name: 'Pink Blush',
-        price: 27000,
-        desc: 'Perpaduan segar Yakult, susu, dan stroberi',
-        color: '#D6456B',
-        badge: 'Yakult Series'
-      },
-      {
-        id: 'purple-pop',
-        name: 'Purple Pop',
-        price: 27000,
-        desc: 'Perpaduan segar Yakult, susu, dan bluberi',
-        color: '#6D4C9C',
-        badge: 'Yakult Series'
-      },
-      {
-        id: 'extra-shot',
-        name: 'Extra Shot',
-        price: 6000,
-        desc: 'Tambahan espresso shot',
-        color: '#2B1B17',
-        badge: 'Add-On'
-      }
+    const MENU = [
+      { id: 'americano', name: 'Americano', price: 22000, desc: 'Black coffee segar' },
+      { id: 'on_call', name: 'On Call', price: 27000, desc: 'Kopi susu manis gula aren' },
+      { id: 'daily_latte', name: 'Daily Latte', price: 27000, desc: 'Kopi susu manis kental manis' },
+      { id: 'matcha_latte', name: 'Matcha Latte', price: 31000, desc: 'Matcha rasa otentik' },
+      { id: 'pink_blush', name: 'Pink Blush', price: 27000, desc: 'Yakult, susu, stroberi' },
+      { id: 'purple_pop', name: 'Purple Pop', price: 27000, desc: 'Yakult, susu, bluberi' },
+      { id: 'extra_shot', name: 'Extra Shot', price: 6000, desc: 'Tambahan espresso' }
     ];
 
-    // State
-    let cart = [];
-    let transactions = [];
-    let activeItemForModal = null;
-    let modalQty = 1;
-    let selectedIce = '';
-    let selectedSweet = '';
-    let currentReceiptTx = null;
+    let cart = {};
+    let edcPhotoBase64 = '';
+    let isSubmitting = false;
+    let lastRekapText = '';
 
-    // =========================================================
-    // 2. UTILITAS FORMAT & TANGGAL
-    // =========================================================
-    function formatRp(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
+    // Init menu & tanggal default
+    document.getElementById('rekapDate').value = new Date().toISOString().split('T')[0];
+    const menuGrid = document.getElementById('menuGrid');
+    MENU.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'menu-item';
+      div.onclick = () => addToCart(item.id);
+      div.innerHTML = `
+        <div>
+          <div class="menu-name">${item.name}</div>
+          <div class="menu-desc">${item.desc}</div>
+        </div>
+        <div class="menu-price">Rp${item.price.toLocaleString('id-ID')}</div>
+      `;
+      menuGrid.appendChild(div);
+    });
 
-    function formatShortPrice(num) {
-      return Math.round(num / 1000) + 'K';
-    }
-
-    function getDateKey(dateObj = new Date()) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const d = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}${m}${d}`;
-    }
-
-    function formatDateIndo(dateObj = new Date()) {
-      return dateObj.toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-    }
-
-    function formatTimeIndo(dateObj = new Date()) {
-      return dateObj.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit'
-      }).replace('.', ':');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
-      toastMsg.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-[-10px]');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-[-10px]');
-      }, 2200);
-    }
-
-    function copyTextFallback(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    // =========================================================
-    // 3. LOCAL STORAGE
-    // =========================================================
-    function loadTransactions() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_TX);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) transactions = parsed;
-        }
-      } catch (e) {
-        transactions = [];
-      }
-    }
-
-    function saveTransactions() {
-      try {
-        localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
-      } catch (e) {
-        showToast('Gagal menyimpan ke memori HP');
-      }
-    }
-
-    function generateReceiptNo() {
-      const todayKey = getDateKey();
-      const todayCount = transactions.filter(t => t.dateKey === todayKey).length;
-      const seq = String(todayCount + 1).padStart(3, '0');
-      return `LR-${todayKey}-${seq}`;
-    }
-
-    // =========================================================
-    // 4. NAVIGASI TAB
-    // =========================================================
-    function openTab(tabName) {
-      const kasirSection = document.getElementById('tab-kasir');
-      const rekapSection = document.getElementById('tab-rekap');
-      const btnKasir = document.getElementById('tab-btn-kasir');
-      const btnRekap = document.getElementById('tab-btn-rekap');
-      const stickyBar = document.getElementById('sticky-cart-bar');
-
-      if (tabName === 'kasir') {
-        kasirSection.classList.remove('hidden');
-        rekapSection.classList.add('hidden');
-        btnKasir.className = 'py-2 rounded-lg text-sm font-bold transition bg-white text-laree-redDark shadow-sm';
-        btnRekap.className = 'py-2 rounded-lg text-sm font-semibold transition text-laree-redDark/70 hover:text-laree-redDark';
-        updateStickyBar();
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'pos') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('tabPos').classList.remove('hidden');
+        document.getElementById('tabRekap').classList.add('hidden');
       } else {
-        kasirSection.classList.add('hidden');
-        rekapSection.classList.remove('hidden');
-        btnRekap.className = 'py-2 rounded-lg text-sm font-bold transition bg-white text-laree-redDark shadow-sm';
-        btnKasir.className = 'py-2 rounded-lg text-sm font-semibold transition text-laree-redDark/70 hover:text-laree-redDark';
-        stickyBar.classList.add('hidden');
-        renderRekap();
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tabPos').classList.add('hidden');
+        document.getElementById('tabRekap').classList.remove('hidden');
       }
     }
 
-    function scrollToCart() {
-      const el = document.getElementById('cart-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // =========================================================
-    // 5. RENDER MENU & MODAL TAMBAH ITEM
-    // =========================================================
-    function renderMenu() {
-      const grid = document.getElementById('menu-grid');
-      grid.innerHTML = MENU_ITEMS.map(item => `
-        <button
-          type="button"
-          onclick="openItemModal('${item.id}')"
-          class="text-left bg-white border border-laree-creamDark hover:border-laree-red/50 active:scale-[0.97] transition rounded-2xl p-3.5 shadow-sm flex flex-col justify-between min-h-[132px]"
-        >
-          <div>
-            <div class="flex items-center justify-between gap-1 mb-2">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${item.color}"></span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-laree-cream text-laree-redDark/80 truncate">${item.badge}</span>
-            </div>
-            <h3 class="font-bold text-sm text-laree-redDark leading-snug">${item.name}</h3>
-            <p class="text-[11px] text-laree-redDark/60 mt-1 line-clamp-2 leading-tight">${item.desc}</p>
-          </div>
-          <div class="mt-3 pt-2 border-t border-laree-creamDark/60 flex items-center justify-between">
-            <span class="font-extrabold text-sm text-laree-red">${formatShortPrice(item.price)}</span>
-            <span class="w-6 h-6 rounded-full bg-laree-soft text-laree-red flex items-center justify-center font-bold text-sm">+</span>
-          </div>
-        </button>
-      `).join('');
-    }
-
-    function openItemModal(itemId) {
-      const item = MENU_ITEMS.find(m => m.id === itemId);
-      if (!item) return;
-      activeItemForModal = item;
-      modalQty = 1;
-      selectedIce = '';
-      selectedSweet = '';
-
-      document.getElementById('modal-item-name').textContent = item.name;
-      document.getElementById('modal-item-desc').textContent = item.desc;
-      document.getElementById('modal-item-price').textContent = formatRp(item.price);
-      document.getElementById('modal-item-note').value = '';
-      document.getElementById('modal-item-qty').textContent = '1';
-      document.getElementById('modal-btn-subtotal').textContent = formatRp(item.price);
-
-      document.querySelectorAll('.quick-opt').forEach(btn => {
-        btn.className = 'quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark';
-      });
-
-      document.getElementById('modal-item').classList.remove('hidden');
-    }
-
-    function closeItemModal() {
-      document.getElementById('modal-item').classList.add('hidden');
-      activeItemForModal = null;
-    }
-
-    function toggleQuickOption(btn) {
-      const group = btn.dataset.group;
-      const val = btn.dataset.val;
-      const currentVal = group === 'ice' ? selectedIce : selectedSweet;
-
-      // Reset group styles
-      document.querySelectorAll(`.quick-opt[data-group="${group}"]`).forEach(b => {
-        b.className = 'quick-opt px-3 py-1.5 rounded-xl text-xs font-semibold border border-laree-creamDark bg-laree-cream/50 text-laree-redDark';
-      });
-
-      if (currentVal === val) {
-        if (group === 'ice') selectedIce = '';
-        if (group === 'sweet') selectedSweet = '';
-      } else {
-        if (group === 'ice') selectedIce = val;
-        if (group === 'sweet') selectedSweet = val;
-        btn.className = 'quick-opt px-3 py-1.5 rounded-xl text-xs font-bold border border-laree-red bg-laree-red text-white shadow-sm';
-      }
-    }
-
-    function adjustModalQty(delta) {
-      modalQty = Math.max(1, modalQty + delta);
-      document.getElementById('modal-item-qty').textContent = modalQty;
-      if (activeItemForModal) {
-        document.getElementById('modal-btn-subtotal').textContent = formatRp(activeItemForModal.price * modalQty);
-      }
-    }
-
-    function confirmAddItem() {
-      if (!activeItemForModal) return;
-      const customNote = document.getElementById('modal-item-note').value.trim();
-      const noteParts = [selectedIce, selectedSweet, customNote].filter(Boolean);
-      const noteStr = noteParts.join(', ');
-
-      // Merge if same item + exact same note
-      const existing = cart.find(c => c.id === activeItemForModal.id && c.note === noteStr);
-      if (existing) {
-        existing.qty += modalQty;
-      } else {
-        cart.push({
-          uid: Date.now() + Math.random().toString(36).slice(2, 6),
-          id: activeItemForModal.id,
-          name: activeItemForModal.name,
-          price: activeItemForModal.price,
-          qty: modalQty,
-          note: noteStr
-        });
-      }
-
-      const addedName = activeItemForModal.name;
-      closeItemModal();
-      renderCart();
-      showToast(`${addedName} ditambahkan`);
-    }
-
-    // =========================================================
-    // 6. KERANJANG & CHECKOUT
-    // =========================================================
-    function getCartTotal() {
-      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    }
-
-    function getCartQty() {
-      return cart.reduce((sum, item) => sum + item.qty, 0);
-    }
-
-    function updateCartQty(uid, delta) {
-      const idx = cart.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) {
-        cart.splice(idx, 1);
-      }
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
       renderCart();
     }
 
-    function removeCartItem(uid) {
-      cart = cart.filter(c => c.uid !== uid);
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
       renderCart();
-    }
-
-    function clearCart() {
-      cart = [];
-      document.getElementById('customer-name').value = '';
-      document.getElementById('edc-ref').value = '';
-      document.getElementById('confirm-paid').checked = false;
-      renderCart();
-    }
-
-    function updateSubmitButton() {
-      const btn = document.getElementById('btn-complete-order');
-      const paidChecked = document.getElementById('confirm-paid').checked;
-      btn.disabled = !(cart.length > 0 && paidChecked);
-    }
-
-    function updateStickyBar() {
-      const bar = document.getElementById('sticky-cart-bar');
-      const kasirVisible = !document.getElementById('tab-kasir').classList.contains('hidden');
-      const qty = getCartQty();
-      if (kasirVisible && qty > 0) {
-        bar.classList.remove('hidden');
-        document.getElementById('sticky-cart-qty').textContent = `${qty} item`;
-        document.getElementById('sticky-cart-total').textContent = formatRp(getCartTotal());
-      } else {
-        bar.classList.add('hidden');
-      }
     }
 
     function renderCart() {
-      const container = document.getElementById('cart-items-container');
-      const checkoutArea = document.getElementById('checkout-area');
-      const btnClear = document.getElementById('btn-clear-cart');
-      const countPill = document.getElementById('cart-count-pill');
-      const totalDisplay = document.getElementById('cart-total-display');
-
-      const totalQty = getCartQty();
-      const totalRp = getCartTotal();
-      countPill.textContent = totalQty;
-      totalDisplay.textContent = formatRp(totalRp);
-
-      if (cart.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-6 text-laree-redDark/50 text-sm">
-            Belum ada pesanan. Tap kartu menu di atas untuk menambahkan.
-          </div>
-        `;
-        checkoutArea.classList.add('hidden');
-        btnClear.classList.add('hidden');
-      } else {
-        container.innerHTML = `<div class="space-y-3">` + cart.map(item => `
-          <div class="flex items-start justify-between gap-3 pb-3 border-b border-laree-creamDark/60 last:border-b-0 last:pb-0">
-            <div class="min-w-0 flex-1">
-              <p class="font-bold text-sm text-laree-redDark leading-snug">${item.name}</p>
-              ${item.note ? `<p class="text-[11px] text-laree-red/90 font-medium mt-0.5">${item.note}</p>` : ''}
-              <p class="text-xs font-semibold text-laree-redDark/60 mt-1">${formatRp(item.price * item.qty)}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="updateCartQty('${item.uid}', -1)" class="w-8 h-8 rounded-lg bg-laree-cream text-laree-redDark font-bold text-base active:scale-95">−</button>
-              <span class="w-6 text-center text-sm font-extrabold text-laree-redDark">${item.qty}</span>
-              <button type="button" onclick="updateCartQty('${item.uid}', 1)" class="w-8 h-8 rounded-lg bg-laree-red text-white font-bold text-base active:scale-95">+</button>
-              <button type="button" onclick="removeCartItem('${item.uid}')" title="Hapus" class="ml-1 w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center text-xs font-bold active:scale-95">
-                ✕
-              </button>
-            </div>
-          </div>
-        `).join('') + `</div>`;
-        checkoutArea.classList.remove('hidden');
-        btnClear.classList.remove('hidden');
-      }
-
-      updateSubmitButton();
-      updateStickyBar();
-    }
-
-    // =========================================================
-    // 7. SELESAIKAN PESANAN & STRUK THERMAL 58MM
-    // =========================================================
-    function completeOrder() {
-      if (cart.length === 0) return;
-      if (!document.getElementById('confirm-paid').checked) {
-        showToast('Centang konfirmasi pembayaran EDC dahulu');
+      const list = document.getElementById('cartList');
+      const keys = Object.keys(cart);
+      if (!keys.length) {
+        list.innerHTML = '<div style="font-size:13px; color:var(--muted);">Belum ada pesanan.</div>';
+        document.getElementById('cartTotal').textContent = 'Rp0';
         return;
       }
+      let total = 0;
+      list.innerHTML = keys.map(id => {
+        const item = MENU.find(m => m.id === id);
+        const qty = cart[id];
+        total += item.price * qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:12px; color:var(--muted);">Rp${item.price.toLocaleString('id-ID')} x ${qty}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="qty-btn" onclick="changeQty('${id}', -1)">-</button>
+              <span style="min-width:18px; text-align:center; font-weight:700;">${qty}</span>
+              <button class="qty-btn" onclick="changeQty('${id}', 1)">+</button>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('cartTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
+    }
+
+    // Kompres foto struk EDC agar upload cepat di sinyal pop-up booth
+    document.getElementById('edcPhotoInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          edcPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+          const prev = document.getElementById('previewEdc');
+          prev.src = edcPhotoBase64;
+          prev.style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function submitOrder() {
+      if (isSubmitting) return;
+      const kasir = document.getElementById('kasirName').value.trim();
+      const shift = document.getElementById('shiftSelect').value;
+      const keys = Object.keys(cart);
+      const status = document.getElementById('submitStatus');
+
+      if (!kasir) { alert('Isi nama kasir dulu ya.'); return; }
+      if (!keys.length) { alert('Keranjang masih kosong.'); return; }
+      if (!edcPhotoBase64) { alert('Foto struk EDC wajib dilampirkan.'); return; }
+
+      isSubmitting = true;
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim ke Google Sheet...';
+      status.style.color = 'var(--muted)';
+      status.textContent = '';
 
       const now = new Date();
-      const tx = {
-        receiptNo: generateReceiptNo(),
-        dateKey: getDateKey(now),
-        dateStr: formatDateIndo(now),
-        timeStr: formatTimeIndo(now),
-        timestamp: now.toISOString(),
-        customer: document.getElementById('customer-name').value.trim() || '-',
-        edcRef: document.getElementById('edc-ref').value.trim() || '',
-        paymentMethod: 'QRIS Dynamic (EDC)',
-        items: cart.map(c => ({
-          id: c.id,
-          name: c.name,
-          price: c.price,
-          qty: c.qty,
-          note: c.note || '',
-          subtotal: c.price * c.qty
-        })),
-        total: getCartTotal(),
-        totalQty: getCartQty()
+      const tanggal = now.toISOString().split('T')[0];
+      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const txId = `LR-${tanggal.replace(/-/g,'')}-${Date.now().toString().slice(-6)}`;
+
+      let totalRp = 0;
+      let totalCup = 0;
+      const details = keys.map(id => {
+        const item = MENU.find(m => m.id === id);
+        const qty = cart[id];
+        totalRp += item.price * qty;
+        totalCup += qty;
+        return `${item.name} x${qty}`;
+      });
+      const note = document.getElementById('orderNote').value.trim();
+      const rincian = details.join(', ') + (note ? ` [${note}]` : '');
+
+      const payload = {
+        tx_id: txId, tanggal, jam, shift, kasir,
+        rincian_menu: rincian, total_cup: totalCup, total_rp: totalRp,
+        edc_photo_base64: edcPhotoBase64
       };
 
-      transactions.unshift(tx);
-      saveTransactions();
-      updateTxBadge();
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
 
-      // Clear cart for next customer
-      clearCart();
+        status.style.color = '#1B873F';
+        status.textContent = `Tersimpan! (${txId})`;
 
-      // Show 58mm Receipt Modal
-      openReceiptModal(tx);
-      showToast(`Transaksi ${tx.receiptNo} selesai!`);
+        // Cetak struk thermal 58mm
+        printReceipt(txId, tanggal, jam, kasir, keys, totalRp, note);
+
+        // Reset form (tanpa simpan di localStorage)
+        cart = {};
+        edcPhotoBase64 = '';
+        document.getElementById('orderNote').value = '';
+        document.getElementById('edcPhotoInput').value = '';
+        document.getElementById('previewEdc').style.display = 'none';
+        renderCart();
+      } catch (err) {
+        status.style.color = 'var(--primary)';
+        status.textContent = 'Gagal kirim, cek koneksi internet!';
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.textContent = 'Simpan ke Google Sheet & Cetak Struk';
+      }
     }
 
-    function buildReceiptHTML(tx) {
-      const itemsHtml = tx.items.map(item => `
-        <div style="margin-bottom:4px;">
-          <div style="font-weight:bold;">${item.name}</div>
-          <div style="display:flex;justify-content:space-between;">
-            <span>${item.qty} x ${item.price.toLocaleString('id-ID')}</span>
-            <span>${item.subtotal.toLocaleString('id-ID')}</span>
-          </div>
-          ${item.note ? `<div style="font-size:10px;">* ${item.note}</div>` : ''}
-        </div>
-      `).join('');
+    function printReceipt(txId, tanggal, jam, kasir, keys, totalRp, note) {
+      const itemsHtml = keys.map(id => {
+        const item = MENU.find(m => m.id === id);
+        const qty = cart[id];
+        return `<div style="display:flex; justify-content:space-between;">
+          <span>${item.name} x${qty}</span>
+          <span>${(item.price * qty).toLocaleString('id-ID')}</span>
+        </div>`;
+      }).join('');
 
-      return `
-        <div style="text-align:center;">
-          <div style="font-size:14px;font-weight:bold;letter-spacing:0.3px;">Laréé Brew and Bites</div>
-          <div style="font-size:10px;">Pop-Up Booth</div>
+      document.getElementById('printArea').innerHTML = `
+        <div style="text-align:center; margin-bottom:6px;">
+          <img src="logo-laree.png" alt="Laréé" style="width:105px; max-width:80%; filter:grayscale(100%) contrast(200%);" />
         </div>
-        <div class="dashed"></div>
-        <div style="font-size:10px;">
-          <div style="display:flex;justify-content:space-between;"><span>No:</span><span>${tx.receiptNo}</span></div>
-          <div style="display:flex;justify-content:space-between;"><span>Tgl:</span><span>${tx.dateStr} ${tx.timeStr}</span></div>
-          <div style="display:flex;justify-content:space-between;"><span>Nama:</span><span>${tx.customer}</span></div>
+        <div style="text-align:center; font-size:10px; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
+          ${tanggal} ${jam}<br/>
+          Kasir: ${kasir}<br/>
+          ID: ${txId}
         </div>
-        <div class="dashed"></div>
         ${itemsHtml}
-        <div class="dashed"></div>
-        <div style="display:flex;justify-content:space-between;font-weight:bold;font-size:12px;">
-          <span>TOTAL</span>
-          <span>Rp ${tx.total.toLocaleString('id-ID')}</span>
+        ${note ? `<div style="font-size:10px; margin-top:4px;">Note: ${note}</div>` : ''}
+        <div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px; display:flex; justify-content:space-between; font-weight:bold;">
+          <span>TOTAL (QRIS EDC)</span>
+          <span>Rp${totalRp.toLocaleString('id-ID')}</span>
         </div>
-        <div style="font-size:10px;text-align:right;margin-top:2px;">*Sudah termasuk pajak</div>
-        <div class="dashed"></div>
-        <div style="font-size:10px;">
-          <div>Bayar: ${tx.paymentMethod}</div>
-          ${tx.edcRef ? `<div>Ref EDC: ${tx.edcRef}</div>` : ''}
-        </div>
-        <div class="dashed"></div>
-        <div style="text-align:center;font-size:10px;margin-top:4px;">
-          <div>Terima kasih sudah mampir!</div>
-          <div>IG: @lareebrewandbites</div>
+        <div style="text-align:center; font-size:10px; margin-top:10px;">
+          Terima kasih!<br/>
+          Instagram: @lareebrew.id
         </div>
       `;
+      setTimeout(() => window.print(), 250);
     }
 
-    function buildReceiptPlainText(tx) {
-      const line = '--------------------------------';
-      const lines = [
-        '     Laree Brew and Bites',
-        '         Pop-Up Booth',
-        line,
-        `No   : ${tx.receiptNo}`,
-        `Tgl  : ${tx.dateStr} ${tx.timeStr}`,
-        `Nama : ${tx.customer}`,
-        line
-      ];
+    async function loadRekap() {
+      const date = document.getElementById('rekapDate').value;
+      const shift = document.getElementById('rekapShift').value;
+      const box = document.getElementById('rekapSummary');
+      box.innerHTML = 'Memuat data dari Google Sheet...';
 
-      tx.items.forEach(item => {
-        lines.push(`${item.name}`);
-        lines.push(`${item.qty} x ${item.price.toLocaleString('id-ID')} = Rp ${item.subtotal.toLocaleString('id-ID')}`);
-        if (item.note) lines.push(`  * ${item.note}`);
-      });
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?tanggal=${encodeURIComponent(date)}&shift=${encodeURIComponent(shift)}`);
+        const data = await res.json();
 
-      lines.push(line);
-      lines.push(`TOTAL: Rp ${tx.total.toLocaleString('id-ID')}`);
-      lines.push(`(Sudah termasuk pajak)`);
-      lines.push(line);
-      lines.push(`Bayar  : ${tx.paymentMethod}`);
-      if (tx.edcRef) lines.push(`Ref EDC: ${tx.edcRef}`);
-      lines.push(line);
-      lines.push('  Terima kasih sudah mampir!');
-      lines.push('   @lareebrewandbites');
+        const menuLines = Object.entries(data.per_menu || {})
+          .map(([k, v]) => `- ${k}: ${v}`)
+          .join('\n') || '-';
 
-      return lines.join('\n');
-    }
+        const txLines = (data.rows || [])
+          .map((r, i) => `${i + 1}. [${r.jam}] ${r.rincian_menu} - Rp${Number(r.total_rp).toLocaleString('id-ID')} (${r.kasir})`)
+          .join('\n') || 'Belum ada transaksi';
 
-    function openReceiptModal(tx) {
-      currentReceiptTx = tx;
-      const html = buildReceiptHTML(tx);
-      document.getElementById('receipt-preview-content').innerHTML = html;
-      document.getElementById('print-area').innerHTML = `<div class="receipt-58">${html}</div>`;
-      document.getElementById('modal-receipt').classList.remove('hidden');
-    }
+        lastRekapText =
+`*LAPORAN PENJUALAN POP-UP LARÉÉ*
+Tanggal: ${date}
+Shift: ${shift}
 
-    function closeReceiptModal() {
-      document.getElementById('modal-receipt').classList.add('hidden');
-    }
+Total Transaksi: ${data.total_tx}
+Total Item/Cup: ${data.total_cup}
+Total Omzet (QRIS EDC): Rp${Number(data.total_rp).toLocaleString('id-ID')}
 
-    function printReceipt() {
-      if (!currentReceiptTx) return;
-      const html = buildReceiptHTML(currentReceiptTx);
-      document.getElementById('print-area').innerHTML = `<div class="receipt-58">${html}</div>`;
-      setTimeout(() => {
-        window.print();
-      }, 100);
-    }
+*Rekap per Menu:*
+${menuLines}
 
-    function copyReceiptText() {
-      if (!currentReceiptTx) return;
-      const text = buildReceiptPlainText(currentReceiptTx);
-      if (copyTextFallback(text)) {
-        showToast('Teks struk berhasil disalin!');
-      } else {
-        showToast('Gagal menyalin teks');
-      }
-    }
+*Detail per Transaksi:*
+${txLines}`;
 
-    function emailCurrentReceipt() {
-      if (!currentReceiptTx) return;
-      const subject = `Struk Penjualan Laree - ${currentReceiptTx.receiptNo}`;
-      const body = buildReceiptPlainText(currentReceiptTx);
-      window.location.href = `mailto:${EMAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    }
-
-    // =========================================================
-    // 8. REKAP, RIWAYAT & KIRIM EMAIL
-    // =========================================================
-    function updateTxBadge() {
-      const badge = document.getElementById('badge-tx-count');
-      if (transactions.length > 0) {
-        badge.textContent = transactions.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function getMenuBreakdown() {
-      const map = {};
-      MENU_ITEMS.forEach(m => {
-        map[m.id] = { name: m.name, qty: 0, revenue: 0 };
-      });
-      transactions.forEach(tx => {
-        tx.items.forEach(it => {
-          if (!map[it.id]) map[it.id] = { name: it.name, qty: 0, revenue: 0 };
-          map[it.id].qty += it.qty;
-          map[it.id].revenue += it.subtotal;
-        });
-      });
-      return Object.values(map);
-    }
-
-    function renderRekap() {
-      const totalTx = transactions.length;
-      const totalCups = transactions.reduce((s, t) => s + t.totalQty, 0);
-      const totalRev = transactions.reduce((s, t) => s + t.total, 0);
-
-      document.getElementById('rekap-total-tx').textContent = totalTx;
-      document.getElementById('rekap-total-cups').textContent = totalCups;
-      document.getElementById('rekap-total-revenue').textContent = formatRp(totalRev);
-
-      // Breakdown per menu
-      const breakdown = getMenuBreakdown();
-      const bdContainer = document.getElementById('rekap-menu-breakdown');
-      bdContainer.innerHTML = breakdown.map(m => `
-        <div class="px-4 py-2.5 flex items-center justify-between text-sm">
-          <span class="font-semibold text-laree-redDark">${m.name}</span>
-          <div class="flex items-center gap-4">
-            <span class="text-xs font-bold bg-laree-cream px-2 py-0.5 rounded-full text-laree-redDark">${m.qty} cup</span>
-            <span class="text-xs font-bold text-laree-red w-20 text-right">${formatRp(m.revenue)}</span>
+        box.innerHTML = `
+          <div><strong>Total Transaksi:</strong> ${data.total_tx}</div>
+          <div><strong>Total Item/Cup:</strong> ${data.total_cup}</div>
+          <div style="font-size:16px; color:var(--primary); font-weight:800; margin:6px 0;">
+            Omzet: Rp${Number(data.total_rp).toLocaleString('id-ID')}
           </div>
-        </div>
-      `).join('');
-
-      // Transaction list
-      const txList = document.getElementById('rekap-tx-list');
-      if (transactions.length === 0) {
-        txList.innerHTML = `<div class="p-6 text-center text-sm text-laree-redDark/50">Belum ada transaksi tercatat hari ini.</div>`;
-      } else {
-        txList.innerHTML = transactions.map((tx, idx) => `
-          <div class="px-4 py-3 flex items-start justify-between gap-3 hover:bg-laree-cream/30 transition">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-xs text-laree-redDark font-mono">${tx.receiptNo}</span>
-                <span class="text-[11px] text-laree-redDark/60">${tx.timeStr}</span>
-              </div>
-              <p class="text-xs text-laree-redDark/80 mt-0.5">
-                ${tx.items.map(i => `${i.qty}x ${i.name}`).join(', ')}
-              </p>
-              <p class="text-[11px] text-laree-redDark/50 mt-0.5">
-                Nama: ${tx.customer}${tx.edcRef ? ` • Ref: ${tx.edcRef}` : ''}
-              </p>
-            </div>
-            <div class="text-right shrink-0 space-y-1.5">
-              <p class="font-extrabold text-sm text-laree-red">${formatRp(tx.total)}</p>
-              <button
-                type="button"
-                onclick="openReceiptByIndex(${idx})"
-                class="text-[11px] font-bold text-laree-redDark bg-laree-cream hover:bg-laree-creamDark px-2.5 py-1 rounded-lg"
-              >
-                Lihat Struk
-              </button>
-            </div>
-          </div>
-        `).join('');
+          <pre style="white-space:pre-wrap; font-size:11px; background:#FAF3E8; padding:8px; border-radius:8px; margin-top:8px;">${lastRekapText}</pre>
+        `;
+      } catch (err) {
+        box.innerHTML = 'Gagal menarik data. Pastikan Apps Script sudah di-deploy sebagai "Anyone".';
       }
     }
 
-    function openReceiptByIndex(idx) {
-      const tx = transactions[idx];
-      if (tx) openReceiptModal(tx);
-    }
-
-    function buildRecapPlainText() {
-      const todayStr = formatDateIndo(new Date());
-      const totalTx = transactions.length;
-      const totalCups = transactions.reduce((s, t) => s + t.totalQty, 0);
-      const totalRev = transactions.reduce((s, t) => s + t.total, 0);
-      const breakdown = getMenuBreakdown();
-
-      const lines = [
-        `REKAP PENJUALAN POP-UP BOOTH`,
-        `Laréé Brew and Bites`,
-        `Tanggal: ${todayStr}`,
-        `===============================`,
-        `Total Transaksi : ${totalTx}`,
-        `Total Cup       : ${totalCups} cup`,
-        `Total Omzet     : ${formatRp(totalRev)}`,
-        `Pembayaran      : QRIS Dynamic (EDC)`,
-        ``,
-        `--- REKAP PER MENU ---`
-      ];
-
-      breakdown.forEach(m => {
-        lines.push(`- ${m.name}: ${m.qty} cup (${formatRp(m.revenue)})`);
+    function copyRekapWA() {
+      if (!lastRekapText) { alert('Tarik data laporan shift dulu ya.'); return; }
+      navigator.clipboard.writeText(lastRekapText).then(() => {
+        alert('Laporan berhasil disalin! Tinggal paste ke grup WhatsApp.');
       });
-
-      lines.push(``);
-      lines.push(`--- DETAIL TRANSAKSI ---`);
-      if (transactions.length === 0) {
-        lines.push('(Belum ada transaksi)');
-      } else {
-        // Chronological order for report
-        [...transactions].reverse().forEach(tx => {
-          const itemStr = tx.items.map(i => `${i.qty}x ${i.name}${i.note ? ` [${i.note}]` : ''}`).join(', ');
-          const refStr = tx.edcRef ? ` | Ref EDC: ${tx.edcRef}` : '';
-          lines.push(`${tx.receiptNo} (${tx.timeStr}) - ${tx.customer} | ${itemStr} | ${formatRp(tx.total)}${refStr}`);
-        });
-      }
-
-      return lines.join('\n');
     }
-
-    function sendRecapEmail() {
-      const todayStr = formatDateIndo(new Date());
-      const subject = `Rekap Penjualan Pop-Up Laree - ${todayStr}`;
-      const body = buildRecapPlainText();
-      window.location.href = `mailto:${EMAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    }
-
-    function sendLastTxEmail() {
-      if (transactions.length === 0) {
-        showToast('Belum ada transaksi untuk dikirim');
-        return;
-      }
-      const lastTx = transactions[0];
-      const subject = `Transaksi Terakhir Laree - ${lastTx.receiptNo}`;
-      const body = buildReceiptPlainText(lastTx);
-      window.location.href = `mailto:${EMAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    }
-
-    function copyRecapText() {
-      const text = buildRecapPlainText();
-      if (copyTextFallback(text)) {
-        showToast('Rekap berhasil disalin!');
-      } else {
-        showToast('Gagal menyalin rekap');
-      }
-    }
-
-    // Reset Modal
-    function openResetModal() {
-      document.getElementById('modal-reset').classList.remove('hidden');
-    }
-
-    function closeResetModal() {
-      document.getElementById('modal-reset').classList.add('hidden');
-    }
-
-    function confirmResetData() {
-      transactions = [];
-      saveTransactions();
-      updateTxBadge();
-      renderRekap();
-      closeResetModal();
-      showToast('Data hari ini telah direset');
-    }
-
-    // =========================================================
-    // 9. INISIALISASI
-    // =========================================================
-    function init() {
-      document.getElementById('today-date-label').textContent = formatDateIndo(new Date());
-      loadTransactions();
-      renderMenu();
-      renderCart();
-      updateTxBadge();
-    }
-
-    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
