@@ -64,7 +64,6 @@
       background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
     .btn-wa { background: #1B873F; color: #fff; }
     .photo-box {
       border: 2px dashed var(--primary); border-radius: 10px; padding: 12px;
@@ -76,12 +75,21 @@
 
     /* Area cetak struk thermal 58mm */
     #printArea { display: none; }
+
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
+      header, .container, .tabs { display: none !important; }
       #printArea {
-        display: block !important; position: absolute; left: 0; top: 0;
-        width: 58mm; padding: 2mm; font-family: monospace; font-size: 11px; color: #000;
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 52mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        font-family: monospace;
+        font-size: 11px;
+        color: #000;
+        break-inside: avoid;
+        page-break-after: avoid;
       }
       @page { size: 58mm auto; margin: 0; }
     }
@@ -90,7 +98,7 @@
 <body>
   <header>
     <div style="display:flex; align-items:center; gap:8px;">
-      <img src="logo-laree.png" alt="Laréé" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+      <img src="./logo-laree.png" alt="Laréé" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
       <span class="brand-fallback" style="display:none;">Laréé</span>
     </div>
     <span style="font-size:12px; color:var(--muted); font-weight:600;">Pop-Up POS</span>
@@ -137,7 +145,7 @@
         </div>
 
         <div style="margin-top:12px;">
-          <label>Foto Struk EDC QRIS (Wajib untuk mempercepat & bukti sah)</label>
+          <label>Foto Struk EDC QRIS (Wajib untuk mempercepat &amp; bukti sah)</label>
           <label class="photo-box" for="edcPhotoInput">
             📷 Ketuk untuk Foto / Scan Struk EDC
             <input type="file" id="edcPhotoInput" accept="image/*" capture="environment" class="hidden" />
@@ -187,7 +195,7 @@
   <div id="printArea"></div>
 
   <script>
-    // WAJIB GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    // Ganti dengan URL Web App Google Apps Script Anda
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyArlEzzEmWQVrnkdbQmgAVw2h162-N0hShu9Z4M3e9i6W3WORYMiCtNro8NrTQB2Xc/exec';
 
     const MENU = [
@@ -205,7 +213,6 @@
     let isSubmitting = false;
     let lastRekapText = '';
 
-    // Init menu & tanggal default
     document.getElementById('rekapDate').value = new Date().toISOString().split('T')[0];
     const menuGrid = document.getElementById('menuGrid');
     MENU.forEach(item => {
@@ -275,7 +282,6 @@
       document.getElementById('cartTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
     }
 
-    // Kompres foto struk EDC agar upload cepat di sinyal pop-up booth
     document.getElementById('edcPhotoInput').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -352,10 +358,8 @@
         status.style.color = '#1B873F';
         status.textContent = `Tersimpan! (${txId})`;
 
-        // Cetak struk thermal 58mm
         printReceipt(txId, tanggal, jam, kasir, keys, totalRp, note);
 
-        // Reset form (tanpa simpan di localStorage)
         cart = {};
         edcPhotoBase64 = '';
         document.getElementById('orderNote').value = '';
@@ -384,7 +388,9 @@
 
       document.getElementById('printArea').innerHTML = `
         <div style="text-align:center; margin-bottom:6px;">
-          <img src="logo-laree.png" alt="Laréé" style="width:105px; max-width:80%; filter:grayscale(100%) contrast(200%);" />
+          <img src="./logo-laree.png" alt="Laréé"
+            onerror="this.style.display='none'"
+            style="display:block; width:36mm; max-width:100%; height:auto; margin:0 auto 4px auto; filter:grayscale(100%) contrast(220%);" />
         </div>
         <div style="text-align:center; font-size:10px; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
           ${tanggal} ${jam}<br/>
