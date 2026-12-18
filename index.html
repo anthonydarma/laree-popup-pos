@@ -3,16 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Laréé Pop-Up POS</title>
+  <title>Laréé Pop-Up POS v2</title>
   <style>
     :root {
-      --bg: #FAF3E8;
-      --card: #FFFFFF;
-      --primary: #B31B24;
-      --dark: #6E1016;
-      --text: #2C1A1B;
-      --muted: #6E5859;
-      --border: #E8D7C5;
+      --bg: #FAF3E8; --card: #FFFFFF; --primary: #B31B24; --dark: #6E1016;
+      --text: #2C1A1B; --muted: #6E5859; --border: #E8D7C5;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
@@ -22,74 +17,39 @@
       position: sticky; top: 0; z-index: 20;
     }
     header img { height: 34px; object-fit: contain; }
-    header .brand-fallback { font-weight: 800; color: var(--primary); font-size: 18px; }
     .container { padding: 12px; max-width: 600px; margin: 0 auto; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 12px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .row > * { flex: 1; min-width: 120px; }
     label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 14px; background: #FFFDF9;
-    }
+    input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #FFFDF9; }
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab-btn {
-      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--primary);
-      background: transparent; color: var(--primary); font-weight: 700; cursor: pointer;
-    }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--primary); background: transparent; color: var(--primary); font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; }
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .menu-item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer; transition: transform 0.08s;
-    }
-    .menu-item:active { transform: scale(0.97); }
+    .menu-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; }
     .menu-name { font-weight: 700; font-size: 15px; color: var(--dark); }
     .menu-desc { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
     .menu-price { font-weight: 800; color: var(--primary); font-size: 14px; }
-    .cart-item {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px dashed var(--border); padding: 8px 0;
-    }
-    .qty-btn {
-      width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--primary);
-      background: #fff; color: var(--primary); font-weight: 800; cursor: pointer;
-    }
-    .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
-    }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding: 8px 0; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 800; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-dark { background: var(--dark); }
     .btn-wa { background: #1B873F; color: #fff; }
-    .photo-box {
-      border: 2px dashed var(--primary); border-radius: 10px; padding: 12px;
-      text-align: center; background: #FFF7F5; cursor: pointer;
-    }
+    .photo-box { border: 2px dashed var(--primary); border-radius: 10px; padding: 12px; text-align: center; background: #FFF7F5; cursor: pointer; }
     #previewEdc { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 8px; display: none; }
     .hidden { display: none !important; }
-    .status-msg { font-size: 13px; margin-top: 8px; font-weight: 600; text-align: center; }
+    .tx-box { border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-bottom: 8px; background: #FFFDF9; font-size: 12px; }
+    .mini-btn { margin-top: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--dark); background: #fff; color: var(--dark); font-weight: 700; font-size: 12px; cursor: pointer; }
 
-    /* Area cetak struk thermal 58mm */
     #printArea { display: none; }
-
     @media print {
       header, .container, .tabs { display: none !important; }
       #printArea {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        max-width: 52mm !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
-        font-family: monospace;
-        font-size: 11px;
-        color: #000;
-        break-inside: avoid;
-        page-break-after: avoid;
+        display: block !important; position: static !important; width: 100% !important;
+        max-width: 52mm !important; margin: 0 auto !important; padding: 0 !important;
+        font-family: monospace; font-size: 11px; color: #000; break-inside: avoid; page-break-after: avoid;
       }
       @page { size: 58mm auto; margin: 0; }
     }
@@ -97,21 +57,14 @@
 </head>
 <body>
   <header>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <img src="./logo-laree.png" alt="Laréé" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
-      <span class="brand-fallback" style="display:none;">Laréé</span>
-    </div>
-    <span style="font-size:12px; color:var(--muted); font-weight:600;">Pop-Up POS</span>
+    <img src="./logo-laree.png" alt="Laréé" onerror="this.style.display='none'" />
+    <span style="font-size:12px; color:var(--muted); font-weight:700;">Pop-Up POS v2</span>
   </header>
 
   <div class="container">
-    <!-- Identitas Shift (tanpa localStorage) -->
     <div class="card">
       <div class="row">
-        <div>
-          <label>Nama Kasir</label>
-          <input type="text" id="kasirName" placeholder="Misal: Rina" />
-        </div>
+        <div><label>Nama Kasir</label><input type="text" id="kasirName" placeholder="Misal: Rina" /></div>
         <div>
           <label>Shift</label>
           <select id="shiftSelect">
@@ -128,48 +81,42 @@
       <button class="tab-btn" onclick="switchTab('rekap')">Laporan Shift</button>
     </div>
 
-    <!-- TAB KASIR -->
     <div id="tabPos">
       <div class="menu-grid" id="menuGrid"></div>
 
       <div class="card" style="margin-top:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
           <strong>Keranjang</strong>
           <span id="cartTotal" style="font-weight:800; color:var(--primary);">Rp0</span>
         </div>
         <div id="cartList"><div style="font-size:13px; color:var(--muted);">Belum ada pesanan.</div></div>
 
         <div style="margin-top:10px;">
-          <label>Catatan (opsional, misal: less ice / less sweet)</label>
+          <label>Catatan (opsional)</label>
           <input type="text" id="orderNote" placeholder="Less ice, normal sugar" />
         </div>
 
         <div style="margin-top:12px;">
-          <label>Foto Struk EDC QRIS (Wajib untuk mempercepat &amp; bukti sah)</label>
+          <label>Foto Struk EDC QRIS (Wajib)</label>
           <label class="photo-box" for="edcPhotoInput">
             📷 Ketuk untuk Foto / Scan Struk EDC
             <input type="file" id="edcPhotoInput" accept="image/*" capture="environment" class="hidden" />
-            <img id="previewEdc" alt="Preview Struk EDC" />
+            <img id="previewEdc" alt="Preview EDC" />
           </label>
         </div>
 
-        <button class="btn" id="btnSubmit" style="margin-top:12px;" onclick="submitOrder()">
-          Simpan ke Google Sheet &amp; Cetak Struk
-        </button>
-        <div id="submitStatus" class="status-msg"></div>
+        <button class="btn" id="btnSave" style="margin-top:12px;" onclick="saveOrder()">1. Simpan ke Google Sheet</button>
+        <button class="btn btn-dark" id="btnPrint" style="margin-top:8px;" disabled onclick="printLastSaved()">2. Cetak Struk (Terpisah)</button>
+        <div id="statusMsg" style="font-size:13px; margin-top:8px; font-weight:700; text-align:center;"></div>
       </div>
     </div>
 
-    <!-- TAB LAPORAN SHIFT -->
     <div id="tabRekap" class="hidden">
       <div class="card">
         <div class="row">
+          <div><label>Tanggal</label><input type="date" id="rekapDate" /></div>
           <div>
-            <label>Filter Tanggal</label>
-            <input type="date" id="rekapDate" />
-          </div>
-          <div>
-            <label>Filter Shift</label>
+            <label>Shift</label>
             <select id="rekapShift">
               <option value="Semua">Semua Shift</option>
               <option value="Shift 1">Shift 1</option>
@@ -181,21 +128,14 @@
         <button class="btn" style="margin-top:10px;" onclick="loadRekap()">Tarik Data dari Google Sheet</button>
       </div>
 
-      <div class="card" id="rekapSummary">
-        <div style="font-size:13px; color:var(--muted);">Tekan tombol di atas untuk memuat laporan real-time dari Google Sheet.</div>
-      </div>
-
-      <button class="btn btn-wa" id="btnCopyWA" style="margin-bottom:8px;" onclick="copyRekapWA()">
-        📋 Salin Laporan untuk Grup WhatsApp
-      </button>
+      <div class="card" id="rekapBox"><div style="font-size:13px; color:var(--muted);">Klik Tarik Data dari Google Sheet.</div></div>
+      <button class="btn btn-wa" onclick="copyRekapWA()">📋 Salin Laporan untuk Grup WhatsApp</button>
     </div>
   </div>
 
-  <!-- TEMPLATE STRUK THERMAL 58MM -->
   <div id="printArea"></div>
 
   <script>
-    // Ganti dengan URL Web App Google Apps Script Anda
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwtJQbQmUpWBcA8rm7Z38uk5dAGDFllMP6IHWI1Lfc5yGM3GOWYvnST6--MAi2a7Qs9/exec';
 
     const MENU = [
@@ -210,52 +150,35 @@
 
     let cart = {};
     let edcPhotoBase64 = '';
-    let isSubmitting = false;
+    let saving = false;
+    let lastSavedTx = null;
     let lastRekapText = '';
 
     document.getElementById('rekapDate').value = new Date().toISOString().split('T')[0];
-    const menuGrid = document.getElementById('menuGrid');
-    MENU.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'menu-item';
-      div.onclick = () => addToCart(item.id);
-      div.innerHTML = `
-        <div>
-          <div class="menu-name">${item.name}</div>
-          <div class="menu-desc">${item.desc}</div>
-        </div>
-        <div class="menu-price">Rp${item.price.toLocaleString('id-ID')}</div>
-      `;
-      menuGrid.appendChild(div);
+    const grid = document.getElementById('menuGrid');
+    MENU.forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'menu-item';
+      el.onclick = () => addQty(m.id, 1);
+      el.innerHTML = `<div class="menu-name">${m.name}</div><div class="menu-desc">${m.desc}</div><div class="menu-price">Rp${m.price.toLocaleString('id-ID')}</div>`;
+      grid.appendChild(el);
     });
 
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (tab === 'pos') {
-        document.querySelectorAll('.tab-btn')[0].classList.add('active');
-        document.getElementById('tabPos').classList.remove('hidden');
-        document.getElementById('tabRekap').classList.add('hidden');
-      } else {
-        document.querySelectorAll('.tab-btn')[1].classList.add('active');
-        document.getElementById('tabPos').classList.add('hidden');
-        document.getElementById('tabRekap').classList.remove('hidden');
-      }
+    function switchTab(t) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (t === 'pos' && i === 0) || (t === 'rekap' && i === 1)));
+      document.getElementById('tabPos').classList.toggle('hidden', t !== 'pos');
+      document.getElementById('tabRekap').classList.toggle('hidden', t !== 'rekap');
     }
 
-    function addToCart(id) {
-      cart[id] = (cart[id] || 0) + 1;
-      renderCart();
-    }
-
-    function changeQty(id, delta) {
-      cart[id] = (cart[id] || 0) + delta;
+    function addQty(id, d) {
+      cart[id] = (cart[id] || 0) + d;
       if (cart[id] <= 0) delete cart[id];
       renderCart();
     }
 
     function renderCart() {
-      const list = document.getElementById('cartList');
       const keys = Object.keys(cart);
+      const list = document.getElementById('cartList');
       if (!keys.length) {
         list.innerHTML = '<div style="font-size:13px; color:var(--muted);">Belum ada pesanan.</div>';
         document.getElementById('cartTotal').textContent = 'Rp0';
@@ -263,21 +186,17 @@
       }
       let total = 0;
       list.innerHTML = keys.map(id => {
-        const item = MENU.find(m => m.id === id);
-        const qty = cart[id];
-        total += item.price * qty;
-        return `
-          <div class="cart-item">
-            <div>
-              <strong>${item.name}</strong>
-              <div style="font-size:12px; color:var(--muted);">Rp${item.price.toLocaleString('id-ID')} x ${qty}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button class="qty-btn" onclick="changeQty('${id}', -1)">-</button>
-              <span style="min-width:18px; text-align:center; font-weight:700;">${qty}</span>
-              <button class="qty-btn" onclick="changeQty('${id}', 1)">+</button>
-            </div>
-          </div>`;
+        const m = MENU.find(x => x.id === id);
+        const q = cart[id];
+        total += m.price * q;
+        return `<div class="cart-item">
+          <div><strong>${m.name}</strong><div style="font-size:12px; color:var(--muted);">Rp${m.price.toLocaleString('id-ID')} x ${q}</div></div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="qty-btn" onclick="addQty('${id}', -1)">-</button>
+            <span style="font-weight:700;">${q}</span>
+            <button class="qty-btn" onclick="addQty('${id}', 1)">+</button>
+          </div>
+        </div>`;
       }).join('');
       document.getElementById('cartTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
     }
@@ -285,183 +204,161 @@
     document.getElementById('edcPhotoInput').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
+      const r = new FileReader();
+      r.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 900;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          edcPhotoBase64 = canvas.toDataURL('image/jpeg', 0.7);
-          const prev = document.getElementById('previewEdc');
-          prev.src = edcPhotoBase64;
-          prev.style.display = 'block';
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, 900 / img.width);
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          edcPhotoBase64 = c.toDataURL('image/jpeg', 0.7);
+          const p = document.getElementById('previewEdc');
+          p.src = edcPhotoBase64; p.style.display = 'block';
         };
         img.src = ev.target.result;
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(file);
     });
 
-    async function submitOrder() {
-      if (isSubmitting) return;
+    async function saveOrder() {
+      if (saving) return;
       const kasir = document.getElementById('kasirName').value.trim();
       const shift = document.getElementById('shiftSelect').value;
       const keys = Object.keys(cart);
-      const status = document.getElementById('submitStatus');
+      if (!kasir) return alert('Isi nama kasir dulu.');
+      if (!keys.length) return alert('Keranjang kosong.');
+      if (!edcPhotoBase64) return alert('Foto struk EDC wajib.');
 
-      if (!kasir) { alert('Isi nama kasir dulu ya.'); return; }
-      if (!keys.length) { alert('Keranjang masih kosong.'); return; }
-      if (!edcPhotoBase64) { alert('Foto struk EDC wajib dilampirkan.'); return; }
-
-      isSubmitting = true;
-      const btn = document.getElementById('btnSubmit');
-      btn.disabled = true;
-      btn.textContent = 'Mengirim ke Google Sheet...';
-      status.style.color = 'var(--muted)';
-      status.textContent = '';
+      saving = true;
+      const btnSave = document.getElementById('btnSave');
+      btnSave.disabled = true; btnSave.textContent = 'Menyimpan...';
 
       const now = new Date();
       const tanggal = now.toISOString().split('T')[0];
-      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
       const txId = `LR-${tanggal.replace(/-/g,'')}-${Date.now().toString().slice(-6)}`;
-
-      let totalRp = 0;
-      let totalCup = 0;
-      const details = keys.map(id => {
-        const item = MENU.find(m => m.id === id);
-        const qty = cart[id];
-        totalRp += item.price * qty;
-        totalCup += qty;
-        return `${item.name} x${qty}`;
-      });
       const note = document.getElementById('orderNote').value.trim();
-      const rincian = details.join(', ') + (note ? ` [${note}]` : '');
 
-      const payload = {
-        tx_id: txId, tanggal, jam, shift, kasir,
-        rincian_menu: rincian, total_cup: totalCup, total_rp: totalRp,
-        edc_photo_base64: edcPhotoBase64
-      };
+      let totalRp = 0, totalCup = 0;
+      const items = keys.map(id => {
+        const m = MENU.find(x => x.id === id);
+        const qty = cart[id];
+        totalRp += m.price * qty; totalCup += qty;
+        return { name: m.name, qty, subtotal: m.price * qty };
+      });
+      const rincian = items.map(x => `${x.name} x${x.qty}`).join(', ') + (note ? ` [${note}]` : '');
 
       try {
         await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
+          method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            tx_id: txId, tanggal, jam, shift, kasir,
+            rincian_menu: rincian, total_cup: totalCup, total_rp: totalRp,
+            edc_photo_base64: edcPhotoBase64
+          })
         });
 
-        status.style.color = '#1B873F';
-        status.textContent = `Tersimpan! (${txId})`;
+        lastSavedTx = { tx_id: txId, tanggal, jam, shift, kasir, items, note, total_rp: totalRp, printedOnce: false };
+        document.getElementById('btnPrint').disabled = false;
+        document.getElementById('statusMsg').style.color = '#1B873F';
+        document.getElementById('statusMsg').textContent = `Tersimpan: ${txId} (${jam}) — siap cetak.`;
 
-        printReceipt(txId, tanggal, jam, kasir, keys, totalRp, note);
-
-        cart = {};
-        edcPhotoBase64 = '';
+        cart = {}; edcPhotoBase64 = '';
         document.getElementById('orderNote').value = '';
         document.getElementById('edcPhotoInput').value = '';
         document.getElementById('previewEdc').style.display = 'none';
         renderCart();
-      } catch (err) {
-        status.style.color = 'var(--primary)';
-        status.textContent = 'Gagal kirim, cek koneksi internet!';
+      } catch {
+        document.getElementById('statusMsg').style.color = 'var(--primary)';
+        document.getElementById('statusMsg').textContent = 'Gagal simpan, cek koneksi.';
       } finally {
-        isSubmitting = false;
-        btn.disabled = false;
-        btn.textContent = 'Simpan ke Google Sheet & Cetak Struk';
+        saving = false; btnSave.disabled = false; btnSave.textContent = '1. Simpan ke Google Sheet';
       }
     }
 
-    function printReceipt(txId, tanggal, jam, kasir, keys, totalRp, note) {
-      const itemsHtml = keys.map(id => {
-        const item = MENU.find(m => m.id === id);
-        const qty = cart[id];
-        return `<div style="display:flex; justify-content:space-between;">
-          <span>${item.name} x${qty}</span>
-          <span>${(item.price * qty).toLocaleString('id-ID')}</span>
-        </div>`;
-      }).join('');
-
-      document.getElementById('printArea').innerHTML = `
-        <div style="text-align:center; margin-bottom:6px;">
-          <img src="./logo-laree.png" alt="Laréé"
-            onerror="this.style.display='none'"
-            style="display:block; width:36mm; max-width:100%; height:auto; margin:0 auto 4px auto; filter:grayscale(100%) contrast(220%);" />
+    function renderReceiptHtml(tx, isCopy) {
+      const rows = tx.items.map(x => `<div style="display:flex; justify-content:space-between;"><span>${x.name} x${x.qty}</span><span>${x.subtotal.toLocaleString('id-ID')}</span></div>`).join('');
+      return `
+        <div style="text-align:center;">
+          <img src="./logo-laree.png" alt="Laréé" onerror="this.style.display='none'" style="display:block; width:36mm; max-width:100%; height:auto; margin:0 auto 4px auto; filter:grayscale(100%) contrast(220%);" />
+          ${isCopy ? '<div style="font-weight:bold; border:1px solid #000; display:inline-block; padding:1px 4px; margin-bottom:4px;">COPY / CETAK ULANG</div>' : ''}
         </div>
         <div style="text-align:center; font-size:10px; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
-          ${tanggal} ${jam}<br/>
-          Kasir: ${kasir}<br/>
-          ID: ${txId}
+          ${tx.tanggal} ${tx.jam}<br/>Kasir: ${tx.kasir} (${tx.shift})<br/>ID: ${tx.tx_id}
         </div>
-        ${itemsHtml}
-        ${note ? `<div style="font-size:10px; margin-top:4px;">Note: ${note}</div>` : ''}
+        ${rows}
+        ${tx.note ? `<div style="font-size:10px; margin-top:4px;">Note: ${tx.note}</div>` : ''}
         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:4px; display:flex; justify-content:space-between; font-weight:bold;">
-          <span>TOTAL (QRIS EDC)</span>
-          <span>Rp${totalRp.toLocaleString('id-ID')}</span>
+          <span>TOTAL (QRIS EDC)</span><span>Rp${Number(tx.total_rp).toLocaleString('id-ID')}</span>
         </div>
-        <div style="text-align:center; font-size:10px; margin-top:10px;">
-          Terima kasih!<br/>
-          Instagram: @lareebrew.id
-        </div>
+        <div style="text-align:center; font-size:10px; margin-top:10px;">Terima kasih!<br/>Instagram: @lareebrew.id</div>
       `;
-      setTimeout(() => window.print(), 250);
+    }
+
+    async function triggerPrint(tx, isCopy) {
+      document.getElementById('printArea').innerHTML = renderReceiptHtml(tx, isCopy);
+      setTimeout(() => window.print(), 200);
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'mark_print', tx_id: tx.tx_id })
+        });
+      } catch {}
+    }
+
+    function printLastSaved() {
+      if (!lastSavedTx) return;
+      const isCopy = lastSavedTx.printedOnce;
+      lastSavedTx.printedOnce = true;
+      triggerPrint(lastSavedTx, isCopy);
     }
 
     async function loadRekap() {
       const date = document.getElementById('rekapDate').value;
       const shift = document.getElementById('rekapShift').value;
-      const box = document.getElementById('rekapSummary');
-      box.innerHTML = 'Memuat data dari Google Sheet...';
-
+      const box = document.getElementById('rekapBox');
+      box.innerHTML = 'Memuat...';
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?tanggal=${encodeURIComponent(date)}&shift=${encodeURIComponent(shift)}`);
         const data = await res.json();
+        const menuLines = Object.entries(data.per_menu || {}).map(([k, v]) => `- ${k}: ${v}`).join('\n') || '-';
+        const txLines = (data.rows || []).map((r, i) => `${i + 1}. [${r.jam}] ${r.rincian_menu} - Rp${Number(r.total_rp).toLocaleString('id-ID')} (${r.kasir}, print:${r.print_count})`).join('\n') || 'Belum ada transaksi';
 
-        const menuLines = Object.entries(data.per_menu || {})
-          .map(([k, v]) => `- ${k}: ${v}`)
-          .join('\n') || '-';
+        lastRekapText = `*LAPORAN POP-UP LARÉÉ*\nTanggal: ${date} | Shift: ${shift}\nTransaksi: ${data.total_tx} | Cup: ${data.total_cup}\nOmzet QRIS EDC: Rp${Number(data.total_rp).toLocaleString('id-ID')}\n\n*Per Menu:*\n${menuLines}\n\n*Detail:*\n${txLines}`;
 
-        const txLines = (data.rows || [])
-          .map((r, i) => `${i + 1}. [${r.jam}] ${r.rincian_menu} - Rp${Number(r.total_rp).toLocaleString('id-ID')} (${r.kasir})`)
-          .join('\n') || 'Belum ada transaksi';
+        const cardsHtml = (data.rows || []).map(r => {
+          const parsedItems = String(r.rincian_menu).replace(/\s*\[[^\]]*\]/g, '').split(', ').map(part => {
+            const m = part.match(/^(.*)\s+x(\d+)/);
+            if (!m) return null;
+            const menuObj = MENU.find(x => x.name === m[1].trim());
+            const qty = Number(m[2]);
+            return { name: m[1].trim(), qty, subtotal: (menuObj ? menuObj.price : 0) * qty };
+          }).filter(Boolean);
+          const payloadStr = encodeURIComponent(JSON.stringify({
+            tx_id: r.tx_id, tanggal: r.tanggal, jam: r.jam, shift: r.shift, kasir: r.kasir,
+            items: parsedItems, note: '', total_rp: r.total_rp
+          }));
+          return `<div class="tx-box">
+            <div><strong>[${r.jam}]</strong> ${r.tx_id} • <em>${r.kasir}</em> • Print: <strong>${r.print_count}x</strong></div>
+            <div>${r.rincian_menu} — <strong>Rp${Number(r.total_rp).toLocaleString('id-ID')}</strong></div>
+            <button class="mini-btn" onclick="triggerPrint(JSON.parse(decodeURIComponent('${payloadStr}')), true)">Cetak Ulang (COPY)</button>
+          </div>`;
+        }).join('');
 
-        lastRekapText =
-`*LAPORAN PENJUALAN POP-UP LARÉÉ*
-Tanggal: ${date}
-Shift: ${shift}
-
-Total Transaksi: ${data.total_tx}
-Total Item/Cup: ${data.total_cup}
-Total Omzet (QRIS EDC): Rp${Number(data.total_rp).toLocaleString('id-ID')}
-
-*Rekap per Menu:*
-${menuLines}
-
-*Detail per Transaksi:*
-${txLines}`;
-
-        box.innerHTML = `
-          <div><strong>Total Transaksi:</strong> ${data.total_tx}</div>
-          <div><strong>Total Item/Cup:</strong> ${data.total_cup}</div>
-          <div style="font-size:16px; color:var(--primary); font-weight:800; margin:6px 0;">
-            Omzet: Rp${Number(data.total_rp).toLocaleString('id-ID')}
-          </div>
-          <pre style="white-space:pre-wrap; font-size:11px; background:#FAF3E8; padding:8px; border-radius:8px; margin-top:8px;">${lastRekapText}</pre>
-        `;
-      } catch (err) {
-        box.innerHTML = 'Gagal menarik data. Pastikan Apps Script sudah di-deploy sebagai "Anyone".';
+        box.innerHTML = `<div><strong>Total Transaksi:</strong> ${data.total_tx} | <strong>Cup:</strong> ${data.total_cup}</div>
+          <div style="font-size:16px; color:var(--primary); font-weight:800; margin:6px 0;">Omzet: Rp${Number(data.total_rp).toLocaleString('id-ID')}</div>
+          ${cardsHtml || '<div style="font-size:12px; color:var(--muted);">Belum ada transaksi.</div>'}`;
+      } catch {
+        box.innerHTML = 'Gagal memuat laporan. Cek URL Apps Script baru & akses Anyone.';
       }
     }
 
     function copyRekapWA() {
-      if (!lastRekapText) { alert('Tarik data laporan shift dulu ya.'); return; }
-      navigator.clipboard.writeText(lastRekapText).then(() => {
-        alert('Laporan berhasil disalin! Tinggal paste ke grup WhatsApp.');
-      });
+      if (!lastRekapText) return alert('Tarik data dari Google Sheet dulu.');
+      navigator.clipboard.writeText(lastRekapText).then(() => alert('Laporan disalin untuk grup WhatsApp.'));
     }
   </script>
 </body>
